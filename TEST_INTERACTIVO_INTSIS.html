@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Interactivo — Integración de Sistemas (UNIR)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --txt:#e2e8f0; --muted:#94a3b8;
+    --accent:#38bdf8; --ok:#22c55e; --okbg:#14532d; --bad:#ef4444; --badbg:#5f1a1a;
+    --border:#334155; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+  .wrap{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:1.5rem;margin:.2em 0}
+  .sub{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px}
+  label{display:block;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  select,button{font-size:1rem;font-family:inherit}
+  select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--card2);color:var(--txt);margin-bottom:14px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:160px}
+  .chk{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:.95rem;margin-bottom:14px;text-transform:none;letter-spacing:0}
+  .chk input{width:18px;height:18px;accent-color:var(--accent)}
+  .btn{cursor:pointer;border:none;border-radius:10px;padding:13px 20px;font-weight:600;background:var(--accent);color:#06283d;transition:.15s;width:100%}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .topbar{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+  .prog{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .prog>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tag{font-size:.72rem;padding:3px 9px;border-radius:99px;background:var(--card2);color:var(--accent);border:1px solid var(--border)}
+  .tag.hot{background:#3b2a08;color:var(--gold);border-color:#5c4410}
+  .q{font-size:1.18rem;font-weight:600;margin:6px 0 18px}
+  .opt{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:11px;border:1px solid var(--border);background:var(--card2);color:var(--txt);cursor:pointer;transition:.12s;font-size:1rem}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt .ltr{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;background:#0b1220;margin-right:10px;font-weight:700;font-size:.85rem}
+  .opt.correct{background:var(--okbg);border-color:var(--ok)}
+  .opt.correct .ltr{background:var(--ok);color:#04210f}
+  .opt.wrong{background:var(--badbg);border-color:var(--bad)}
+  .opt.wrong .ltr{background:var(--bad);color:#2c0606}
+  .just{background:#0b1220;border-left:3px solid var(--accent);padding:12px 14px;border-radius:8px;margin:14px 0;font-size:.95rem;color:#cbd5e1;display:none}
+  .just.show{display:block}
+  .just b{color:var(--accent)}
+  .nav{display:flex;gap:12px;margin-top:8px}
+  .result{text-align:center}
+  .score{font-size:3rem;font-weight:800;margin:.1em 0}
+  .score.good{color:var(--ok)} .score.mid{color:var(--gold)} .score.bad{color:var(--bad)}
+  .hidden{display:none}
+  .hint{font-size:.8rem;color:var(--muted);text-align:center;margin-top:14px}
+  kbd{background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:.78rem}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📝 Test Interactivo — Integración de Sistemas</h1>
+  <div class="sub">83 preguntas reales de los exámenes UNIR 2020–2025, deduplicadas y resueltas. Funciona sin conexión.</div>
+
+  <!-- CONFIG -->
+  <div class="panel" id="config">
+    <label>Tema / conjunto</label>
+    <select id="selTema"></select>
+    <div class="row">
+      <div>
+        <label>Nº de preguntas</label>
+        <select id="selNum">
+          <option value="0">Todas</option>
+          <option value="10">10</option>
+          <option value="15">15 (como el examen)</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="chkShuffleQ" checked> Barajar el orden de las preguntas</label>
+    <label class="chk"><input type="checkbox" id="chkShuffleO" checked> Barajar el orden de las opciones</label>
+    <label class="chk"><input type="checkbox" id="chkInstant" checked> Corrección inmediata (al pulsar la opción)</label>
+    <button class="btn" id="btnStart">▶ Empezar test</button>
+    <div class="hint">Atajos: teclas <kbd>1</kbd>–<kbd>4</kbd> para responder · <kbd>Enter</kbd> para siguiente</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="panel hidden" id="quiz">
+    <div class="topbar"><span id="counter"></span><span id="liveScore"></span></div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="badges" id="badges"></div>
+    <div class="q" id="qText"></div>
+    <div id="opts"></div>
+    <div class="just" id="just"></div>
+    <div class="nav">
+      <button class="btn sec" id="btnQuit">Salir</button>
+      <button class="btn" id="btnNext" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="panel hidden result" id="result">
+    <h2>Resultado</h2>
+    <div class="score" id="scoreNum"></div>
+    <div id="scoreTxt" class="sub"></div>
+    <div id="scoreNota" class="sub"></div>
+    <div class="nav" style="flex-direction:column">
+      <button class="btn" id="btnAgain">↻ Repetir mismo conjunto</button>
+      <button class="btn sec" id="btnFailed" >🔁 Repasar solo las falladas</button>
+      <button class="btn sec" id="btnHome">🏠 Volver al inicio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== BANCO DE PREGUNTAS =====
+   t: tema | r: nº de repeticiones en exámenes | q: pregunta | o: opciones | c: índice correcto (0-3) | j: justificación */
+const BANK = [
+ {t:"T1",r:6,q:"Tiene una estructura con distintos niveles o áreas, con una división de funciones y una jerarquía establecida. ¿Qué dimensión es?",o:["Tecnología de la información","Administración","Organizaciones","Modelos de negocio"],c:2,j:"Niveles, jerarquía y división de funciones son rasgos de la dimensión Organización (estructura)."},
+ {t:"T1",r:2,q:"Las dimensiones de los sistemas de información son:",o:["Organizaciones, tecnología y administración","Organizaciones, procesos de negocio y administración","Organizaciones, procesos de negocio y tecnología","Tecnología, administración y procesos de negocio"],c:0,j:"Las 3 dimensiones: Organización, Administración y Tecnología (formulación de la plantilla oficial 2022 A)."},
+ {t:"T1",r:1,q:"Si está formado por personas, estructura, procesos, política y cultura, hablamos de:",o:["Tecnología de la información","Administración","Organizaciones","Modelos de negocio"],c:2,j:"Esos son los componentes de la dimensión Organización."},
+ {t:"T1",r:1,q:"Si profundizamos en las dimensiones de los SI, la jerarquía y las funciones de negocio tienen que ver con la dimensión:",o:["Tecnología","Administración","Organización","Ninguna de las anteriores"],c:2,j:"Jerarquía y funciones pertenecen a la dimensión Organización."},
+ {t:"T1",r:2,q:"Señala la respuesta INCORRECTA. Los sistemas transaccionales o TPS:",o:["Manejan grandes cantidades de datos","Son ejemplos los sistemas ERP y CRM","Son prescindibles, aunque esté implementado en la empresa","La información que maneja es rutinaria"],c:2,j:"Los TPS son la base operativa imprescindible; decir que son prescindibles es falso."},
+ {t:"T1",r:1,q:"Los sistemas transaccionales o TPS:",o:["Se utilizan para eventos aislados","Los datos no suelen proceder de la propia empresa","Manejan grandes cantidades de datos","Ninguna respuesta es falsa"],c:2,j:"Los TPS procesan grandes cantidades de datos rutinarios de la propia empresa."},
+ {t:"T1",r:3,q:"Los sistemas de información gerencial o MIS:",o:["Se basan en datos procedentes de los DSS","Tienen gran capacidad de análisis e interpretación","Se basan en datos presentes, procedentes de los TPS","Se basan en datos futuros"],c:2,j:"Los MIS toman como entrada los datos transaccionales (TPS) para generar informes de gestión."},
+ {t:"T1",r:1,q:"Grandes cantidades de datos externos e internos, fáciles de usar, muy gráficos y con análisis incorporado:",o:["MIS","TPS","DSS","Sistemas de Información Ejecutiva (EIS)"],c:3,j:"Datos internos+externos, gráficos y con análisis = EIS (nivel directivo)."},
+ {t:"T1",r:1,q:"Información rutinaria, gran cantidad de datos, normalmente de la propia empresa:",o:["MIS","TPS","DSS","Sistemas expertos (ES)"],c:1,j:"Información rutinaria, gran volumen y de la propia empresa = TPS."},
+ {t:"T1",r:1,q:"Usar datos internos y externos y abandonar planteamientos preconcebidos se relaciona con el objetivo estratégico:",o:["Intimidad con clientes y proveedores","Toma de decisiones mejorada","Diferenciación del producto","Nuevos productos y modelos de negocio"],c:1,j:"Apoya el objetivo estratégico de toma de decisiones mejorada."},
+
+ {t:"T2",r:7,q:"En aspectos como restricciones ambientales, financiadores o tecnología tiene que ver la característica de la organización:",o:["Cultura","Políticas organizacionales","Entornos organizacionales","Ninguna de las anteriores"],c:2,j:"Restricciones ambientales, financiadores y tecnología son el entorno externo de la organización."},
+ {t:"T2",r:5,q:"Elementos fundamentales dados por supuestos e incuestionables que chocan con la integración tienen que ver con:",o:["Rutinas","Cultura","Procesos de negocio","Todas son correctas"],c:1,j:"Lo dado por supuesto e incuestionable es la Cultura organizacional."},
+ {t:"T2",r:1,q:"Aspectos en las organizaciones que se dan por supuesto, siendo elementos incuestionables, se relacionan con:",o:["Cultura","Políticas organizacionales","Entornos organizacionales","Ninguna de las anteriores"],c:0,j:"Aspectos incuestionables = Cultura."},
+ {t:"T2",r:1,q:"El aumento de la eficiencia y los estándares tiene que ver especialmente con la característica de la organización:",o:["Entornos organizacionales","Cultura","Políticas","Procesos de negocio"],c:3,j:"Eficiencia y estándares se gestionan vía rutinas y procesos de negocio."},
+ {t:"T2",r:5,q:"La correcta implantación de la tecnología de un SI se traduce en:",o:["Gestión más eficiente, con disminución de tiempos y aumento de la calidad","Gestión más ineficiente, con disminución de tiempo y aumento de calidad","Gestión más eficiente, con aumento de tiempo y de calidad","Gestión más eficiente, con disminución de tiempo y de calidad"],c:0,j:"La buena implantación mejora eficiencia, reduce tiempos y eleva la calidad."},
+ {t:"T2",r:2,q:"Respecto al impacto de un sistema en la organización, señala la respuesta INCORRECTA:",o:["Aplana las organizaciones","Habilita a empleados de menor nivel","Altos mandos reciben información menos precisa","Los mandos intermedios pueden administrar más trabajadores"],c:2,j:"Con el aplanamiento jerárquico los altos mandos reciben información MÁS precisa."},
+ {t:"T2",r:1,q:"Analizar el coste de comprar en el mercado o fabricarlo uno mismo es el concepto de:",o:["Teoría del costo de transacción","Teoría de agencia","Teoría de la calidad de la información","Ninguna de las anteriores"],c:0,j:"Comparar comprar vs producir internamente = teoría del costo de transacción."},
+ {t:"T2",r:1,q:"Decidir implantar un sistema con elevada implantación en el mercado en lugar de un software especializado es incurrir en:",o:["Problemas de agencia","Comportamiento de manada","Cambio de paradigma","Ninguna de las anteriores"],c:1,j:"Seguir a la mayoría del mercado en vez de la opción óptima = comportamiento de manada."},
+ {t:"T2",r:1,q:"Señala la única estrategia correcta frente a las fuerzas competitivas:",o:["Liderazgo por alto costo","Enfoque a nichos de mercado","Debilitar proveedores","Igualación de productos"],c:1,j:"Las 4 estrategias: liderazgo en bajo coste, diferenciación, enfoque en nichos e intimidad con clientes/proveedores."},
+ {t:"T2",r:4,q:"Respecto al Modelo de Cadena de Valor de Porter:",o:["Distingue tres categorías: primarias, soporte y de apoyo","Representa la empresa como una cadena de actividades a la que se añade un margen de valor","Los SI están únicamente en las actividades primarias","Los SI están únicamente en las actividades de soporte"],c:1,j:"Porter define 2 categorías (primarias y de apoyo) y los SI están en ambas; la correcta es la definición de la cadena de valor."},
+
+ {t:"T3",r:10,q:"En la integración de sistemas mediante ficheros transaccionales:",o:["Es preciso controlar la inexistencia o corrupción del fichero","Puede realizarse entre dos o más sistemas de información","Suele ser el tipo de integración menos rápido","Todas son ciertas"],c:3,j:"Son bidireccionales, entre 2+ sistemas, lentos y exigen controlar inexistencia/corrupción. La pregunta estrella."},
+ {t:"T3",r:3,q:"Integración por ficheros transaccionales (variante con frases negadas):",o:["No es preciso controlar la corrupción del fichero","No permite realizarse entre dos o más sistemas","Integración lenta, pues precisa de acceso y lectura","Todas las respuestas son correctas"],c:2,j:"La única afirmación verdadera: es lenta. Las otras niegan propiedades reales."},
+ {t:"T3",r:1,q:"Modulares integrables, no tienen que estar operativos, con API que almacena la información:",o:["Ficheros transaccionales","Paso de mensajes","Middleware","Ninguno de los anteriores"],c:2,j:"No operativos + API que almacena = Middleware."},
+ {t:"T3",r:1,q:"Modulares integrables que tienen que estar en operación, sin dispositivo de almacenamiento:",o:["Ficheros transaccionales","Paso de mensajes","Middleware","Arquitectura orientada a servicios"],c:1,j:"Ambos operativos + API + sin almacenamiento = paso de mensajes."},
+ {t:"T3",r:5,q:"En la integración de sistemas middleware:",o:["La integración es bidireccional y necesita una API","Los dos sistemas han de estar en modo operación","Sirve para sistemas modulares no integrables","El middleware no puede almacenar la información"],c:0,j:"Bidireccional, requiere API, NO exige que ambos estén operativos (puede almacenar) y solo modulares integrables."},
+ {t:"T3",r:1,q:"En la integración de sistemas middleware (variante 2024 B):",o:["No necesitan una API que permita la integración","Enfocado a sistemas modulares integrables","La integración es siempre unidireccional","El middleware no puede almacenar la información"],c:1,j:"El middleware solo conecta módulos integrables; sí necesita API, es bidireccional y puede almacenar."},
+ {t:"T3",r:1,q:"Elementos de tipo alfanumérico que describen eventos, actividades o transacciones son:",o:["Datos","Información","Conocimiento","Sistemas de información"],c:0,j:"Los datos describen hechos; la información surge de procesarlos."},
+ {t:"T3",r:3,q:"Los sistemas de soporte a la decisión o DSS:",o:["Son difíciles de utilizar","No utilizan herramientas de modelización","Ofrecen soporte a decisiones secuenciales e independientes, permitiendo cambios en condiciones iniciales","Dan soporte a decisiones predecibles con antelación"],c:2,j:"Definición exacta del DSS."},
+
+ {t:"T4",r:8,q:"Cuando integramos un sistema integrado de gestión tenemos que tener en cuenta que:",o:["El objetivo es que el dato no sea único, sino diferente en cada departamento","El objetivo es que cada departamento introduzca cada uno de los datos","El objetivo es que el dato sea único y cada departamento disponga de módulos para elaborar la información","El objetivo es que el módulo sea único y cada departamento tenga datos diferentes"],c:2,j:"Objetivo central del ERP: dato único + módulos por departamento."},
+ {t:"T4",r:6,q:"El objetivo principal de un sistema de información integrado es que:",o:["El dato sea único","Se repliquen los datos de manera transparente al usuario","La inversión sea mínima","El esfuerzo en formación sea mínimo"],c:0,j:"La unicidad del dato es el objetivo principal del SI integrado."},
+ {t:"T4",r:3,q:"El origen de los sistemas integrados de gestión está en los años 60 y se relaciona con:",o:["MRP para gestión de recursos humanos","MRP para la distribución y transporte","MRP para aspectos de calidad","MRP para listados de materiales y gestión del inventario"],c:3,j:"El MRP de los 60 gestionaba materiales e inventario."},
+ {t:"T4",r:1,q:"En los años 80, los sistemas integrados de gestión equivalían a los MRP II e incluían:",o:["Aspectos relacionados con la gestión de la calidad","Aspectos relacionados con la gestión de proyectos","Aspectos relacionados con marketing","Aspectos relacionados con recursos humanos"],c:0,j:"⚠️ Opciones incompletas: No está clara la respuesta, parece que calidad sería la correcta. el MRP II amplió el MRP con capacidad productiva; ingeniería, finanzas, comparas y marketing."},
+ {t:"T4",r:3,q:"Sistema integrado de gestión pionero en bases de datos relacionales y sólido en operaciones financieras:",o:["SAP","ORACLE","Microsoft Dynamics","Salesforce"],c:1,j:"Oracle es pionero en BD relacionales y fuerte en finanzas."},
+ {t:"T4",r:2,q:"La diferencia fundamental entre la adquisición de software abierto y el comercializado radica en:",o:["Su coste","Su nivel de soporte","La posibilidad de acuerdo de niveles de servicio","Todas las respuestas anteriores son verdaderas"],c:3,j:"Coste, soporte y SLA distinguen el software libre del comercial."},
+
+ {t:"T5",r:3,q:"Los actores principales en la cadena de suministro son:",o:["Los clientes, los proveedores y los distribuidores","Los clientes y los distribuidores de materias primas y de productos","Los proveedores, el departamento de producción, los distribuidores y los clientes","Los proveedores, los distribuidores, los clientes y el tiempo"],c:2,j:"Los 4 actores; el tiempo es la variable que rige, no un actor."},
+ {t:"T5",r:4,q:"¿Cuál de los siguientes NO es uno de los cuatro elementos fundamentales de la cadena de suministro?",o:["Materias primas","Proveedores","Departamento de producción","Clientes"],c:0,j:"Materias primas no es actor; sí lo son proveedores, producción, distribuidores y clientes."},
+ {t:"T5",r:3,q:"En la cadena de suministro, el diseño de la red de distribución se relaciona con:",o:["Planificación estratégica","Planificación táctica","Planificación operativa","Ejecución"],c:0,j:"El diseño de la red de distribución es decisión de nivel estratégico."},
+ {t:"T5",r:6,q:"Sistema que clasifica las tareas en por hacer/to do, haciéndose/doing, hecho/done:",o:["Just in time","Bullwhip","Kanban","Canvas"],c:2,j:"Kanban organiza tareas en to do / doing / done."},
+ {t:"T5",r:1,q:"Ventajas de una adecuada gestión de la cadena de suministro. Señala la INCORRECTA:",o:["Diferenciación","Control de la cadena de valor","Tener en cuenta cambios en paradigmas de productividad","Aumentar el efecto látigo o bullwhip"],c:3,j:"El efecto látigo es un problema a reducir, nunca una ventaja."},
+ {t:"T5",r:1,q:"La gestión de la cadena de suministro con integración de SI supone... señala la FALSA:",o:["Mejora del servicio al cliente","Aumento de la edad media del producto servido","Reducción de las ventas perdidas","Reducción de costes por obsolescencia"],c:1,j:"Una buena SCM reduce la edad media del producto (rotación más rápida)."},
+
+ {t:"T6",r:8,q:"En CRM, la extrapolación de información y previsiones efectivas se relaciona con:",o:["CRM operativo","CRM de gestión","CRM analítico","Las dos primeras son correctas"],c:2,j:"El CRM analítico extrapola información y hace previsiones."},
+ {t:"T6",r:1,q:"Entender el comportamiento del cliente para ofrecer mejores respuestas tiene que ver con:",o:["CRM operacional","CRM de gestión","CRM analítico","Ninguna es correcta"],c:2,j:"Entender el comportamiento del cliente es función del CRM analítico."},
+ {t:"T6",r:2,q:"Las iniciales de un sistema CRM corresponden a:",o:["Customer, Resource, Management","Customer (cliente), Relationship (relación), Management (gestión)","Customer, Relationship, Maintenance","Customer, Resource, Maintenance"],c:1,j:"CRM = Customer Relationship Management."},
+ {t:"T6",r:7,q:"La relación de ingresos del cliente, gastos de servicio y duración esperada de la relación se conoce como:",o:["Valor de Tiempo de Vida del Cliente","Tasa de Cancelación del Cliente","Tasa de Cancelación de Vida del Cliente","Todas son verdaderas"],c:0,j:"Es la definición del Customer Lifetime Value."},
+ {t:"T6",r:1,q:"El soporte técnico y Help Desk en el CRM se relaciona con:",o:["CRM analítico","CRM operacional","CRM relacional","CRM principal"],c:1,j:"El soporte técnico y la interacción directa pertenecen al CRM operacional."},
+
+ {t:"T7",r:5,q:"En BI, la documentación con la que se presentan los resultados de uno o varios procesos de negocio es:",o:["Informes","ETL","OLAP","Cuadro de mando"],c:0,j:"Los informes documentan los resultados de procesos de negocio."},
+ {t:"T7",r:8,q:"En BI, el proceso analítico en línea sobre una estructura multidimensional es:",o:["Data Warehouse","ETL","OLAP","Cuadro de mando"],c:2,j:"OLAP = análisis multidimensional en línea."},
+ {t:"T7",r:2,q:"En BI, el almacén de datos que da una visión global, organizado en torno a un tema y no volátil es:",o:["ETL","Data Warehouse","OLAP","Cuadro de mando"],c:1,j:"Almacén central de datos, organizado por tema, no volátil = Data Warehouse."},
+ {t:"T7",r:3,q:"En BI, informa de la evolución de los parámetros fundamentales de negocio:",o:["Informes","ETL","OLAP","Cuadro de mando"],c:3,j:"El cuadro de mando visualiza la evolución de los KPI."},
+ {t:"T7",r:1,q:"En BI, extraer, transformar y cargar se relaciona con:",o:["Informes","Procesos ETL","OLAP","Cuadro de mando"],c:1,j:"ETL = Extracción, Transformación y Carga."},
+
+ {t:"T8",r:4,q:"Comparar lo necesitado y lo que tenemos (GAP) marcando el punto de partida se relaciona con la fase de:",o:["Preparación y comprensión de la organización","Estudio de la situación actual en SI/TI","Formulación y construcción de escenarios","Plan de acción"],c:1,j:"El GAP analysis se hace en la fase de estudio de la situación actual."},
+ {t:"T8",r:9,q:"Presentar procesos, aplicaciones y arquitectura para cubrir el GAP se relaciona con la fase de:",o:["Preparación y comprensión de la organización","Estudio de la situación actual en SI/TI","Formulación y construcción de escenarios","Plan de acción"],c:2,j:"Diseñar procesos, aplicaciones y arquitectura para cubrir el GAP = formulación de escenarios."},
+ {t:"T8",r:3,q:"El diseño de soluciones a nivel organizativo y técnico se relaciona con la fase de:",o:["Preparación y comprensión de la organización","Estudio de la situación actual en SI/TI","Formulación y construcción de escenarios","Plan de acción"],c:2,j:"Diseñar soluciones técnico-organizativas = formulación de escenarios."},
+ {t:"T8",r:1,q:"Entrevistas por departamentos, síntesis, validación y opinión se relacionan con la fase de:",o:["Preparación y comprensión de la organización","Estudio de la situación actual en SI/TI","Formulación y construcción de escenarios","Plan de acción"],c:1,j:"Son tareas del estudio de la situación actual."},
+ {t:"T8",r:1,q:"Dividir proyectos, tareas e impactos en función de las acciones se relaciona con la fase de:",o:["Preparación y comprensión de la organización","Estudio de la situación actual en SI/TI","Formulación y construcción de escenarios","Plan de acción"],c:3,j:"La descomposición en proyectos, tareas y calendario es la fase de plan de acción."},
+
+ {t:"T9",r:8,q:"Aspectos como los costes de soporte en los criterios de inversión se relacionan con:",o:["Criterio económico","Calidad técnica","Costes de cambio","Ninguno de los anteriores"],c:0,j:"Los costes de soporte son del criterio económico."},
+ {t:"T9",r:7,q:"Aspectos como la escalabilidad y el rendimiento en los criterios de inversión se relacionan con:",o:["Calidad técnica","Criterio económico","Costes de cambio","Ninguno de los anteriores"],c:0,j:"Escalabilidad y rendimiento son aspectos de calidad técnica."},
+ {t:"T9",r:2,q:"La estimación de costes por porcentaje en proyectos similares se denomina:",o:["Top-down","Bottom-up","Top-bottom","Bottom-down"],c:0,j:"Top-down = estimación por % de proyectos similares; bottom-up = suma de componentes."},
+ {t:"T9",r:1,q:"Sobre la estructura de costes, señala la respuesta INCORRECTA:",o:["Reducir al máximo los costes ocultos","Estimar los costes desde un nivel alto (Top-up)","Estimar a partir de criterios por unidad (Bottom-up)","Estimar desde un nivel macro (Top-down)"],c:1,j:"'Top-up' no existe; los métodos válidos son Top-down y Bottom-up."},
+ {t:"T9",r:3,q:"Entre los objetivos del Diseño del Sistema de Información se encuentra:",o:["Definir la arquitectura del sistema","Definir el entorno tecnológico","Elaborar las especificaciones detalladas de los componentes","Todas las anteriores"],c:3,j:"El DSI tiene los tres objetivos."},
+ {t:"T9",r:1,q:"¿Cuál es el principal objetivo del proceso de análisis del Sistema de Información?",o:["Especificación detallada para un plan de pruebas","Especificación detallada que satisface las necesidades de los usuarios y sirve de base para el diseño","La valoración de alternativas y especificación de requisitos","Revisar la planificación inicial con el usuario"],c:1,j:"Es la definición del objetivo del ASI."},
+
+ {t:"T10",r:7,q:"¿Qué dos actividades del Estudio de Viabilidad se pueden realizar en paralelo?",o:["Establecimiento del Alcance y Estudio de la Situación Actual","Estudio de la Situación Actual y Valoración de las Alternativas","Valoración de las Alternativas y Especificación de Requisitos","Estudio de la Situación Actual y Definición de Requisitos"],c:3,j:"⚠️ CORREGIDO con la documentación oficial (S11 T10): EVS3 'Definición de requisitos' lleva la nota 'puede ser simultánea a la anterior' (EVS2 Situación Actual). Las plantillas de examen marcaban la opción B, pero el apunte oficial respalda EVS2+EVS3."},
+ {t:"T10",r:2,q:"La 'Identificación de los SI existentes' forma parte de la actividad:",o:["EVS 2. Estudio de la situación actual","EVS 2. Establecimiento del alcance","EVS 3. Definición de requisitos","EVS 4. Estudio de alternativas"],c:0,j:"Identificar los SI existentes es tarea del EVS 2."},
+ {t:"T10",r:2,q:"La descomposición inicial en subsistemas y preselección de soluciones se corresponde con:",o:["EVS1 Establecimiento del alcance","EVS2 Estudio de la situación actual","EVS3 Definición de requisitos","EVS4 Estudio de alternativas de solución"],c:3,j:"Descomposición en subsistemas y preselección = EVS 4."},
+ {t:"T10",r:1,q:"La valoración de riesgos o el análisis coste/beneficio se realiza en:",o:["EVS4 Estudio de alternativas","EVS2 Estudio de la situación actual","EVS3 Definición de requisitos","EVS5 Valoración de alternativas"],c:3,j:"La valoración (impacto, coste/beneficio y riesgos) se hace en el EVS 5."},
+ {t:"T10",r:1,q:"La especificación del alcance EVS se corresponde con:",o:["Estudio de la situación actual","Valoración de las alternativas","Especificación de requisitos","Establecimiento del alcance del sistema"],c:3,j:"La especificación del alcance es la actividad EVS 1."},
+
+ {t:"T11",r:5,q:"Respecto al análisis financiero, NO corresponde tener en cuenta:",o:["Costes amortizables","Ingresos","Flujo de caja","Punto de equilibrio"],c:3,j:"El análisis financiero incluye costes amortizables, ingresos y flujo de caja, NO el punto de equilibrio."},
+ {t:"T11",r:5,q:"¿Cuál de los siguientes NO se utiliza como indicador de rentabilidad de inversión?",o:["ROI","VEN","VEM","VAN"],c:1,j:"VEN no existe como indicador; ROI, VEM y VAN sí."},
+ {t:"T11",r:1,q:"El valor esperado monetario (VEM):",o:["Es el sumatorio de la renta esperada de cada alternativa por su probabilidad","Es el beneficio menos la inversión dividido por la inversión","Es la relación entre inversión y beneficios generados","Ninguna de las anteriores"],c:0,j:"Definición exacta del VEM."},
+ {t:"T11",r:1,q:"Una sucesión de flujos de tesorería e inversiones, con tasa r durante t periodos, es el:",o:["VEM Valor Esperado Monetario","TIN Tipo de Interés Nominal","TAE Tasa Anual Equivalente","VAN Valor Actual Neto"],c:3,j:"El VAN descuenta flujos de tesorería e inversiones a una tasa r durante t periodos."},
+
+ {t:"T12",r:7,q:"¿Qué es el valor desde el punto de vista de la seguridad de la información?",o:["El coste de recuperarse de una incidencia que destrozara el activo","Un bien del patrimonio de la empresa con reflejo directo en la contabilidad","La parte de un programa que es necesario encriptar","Componente o funcionalidad susceptible de ser atacado"],c:0,j:"⚠️ CONFLICTO. La documentación oficial (S13 T12) define la VALORACIÓN como 'el coste que supondría recuperarse de una incidencia que destrozara el activo' = opción A. Las plantillas de examen marcaban la opción B ('bien del patrimonio'), pero esa definición NO aparece en los apuntes. La opción D es en realidad la definición de 'Activo'."},
+ {t:"T12",r:8,q:"¿Qué se entiende por riesgo en la seguridad de los SI?",o:["El coste del daño por la pérdida de información","Los daños por la degradación de un activo","Los daños que pueda causar una amenaza","La probabilidad de que una amenaza se materialice"],c:3,j:"Riesgo = probabilidad de materialización de una amenaza."},
+ {t:"T12",r:1,q:"Componente de un SI susceptible de ser atacado con consecuencias para la organización:",o:["Valor","Riesgo","Amenaza","Activo"],c:3,j:"Definición exacta de Activo."},
+ {t:"T12",r:1,q:"El coste que supondría recuperarse de una incidencia determinada se denomina:",o:["Activo","Valor","Impacto","Riesgo"],c:1,j:"⚠️ CORREGIDO con la documentación (S13 T12): 'La VALORACIÓN es la determinación del coste que supondría recuperarse de una incidencia que destrozara el activo' → Valor. El Impacto es la medida del daño derivado de la materialización de la amenaza, no el coste de recuperarse."},
+ {t:"T12",r:1,q:"Si evaluamos cuánto resultaría perjudicado el valor del activo, nos referimos a:",o:["Degradación","Probabilidad","Posibilidad","Riesgo"],c:0,j:"La degradación mide cuánto se perjudica el valor del activo."},
+ {t:"T12",r:1,q:"Si se calcula teniendo en cuenta el valor propio y las amenazas de los activos de los que depende:",o:["Impacto repercutido","Impacto acumulado","Degradación repercutida","Degradación acumulada"],c:0,j:"⚠️ CORREGIDO con la documentación (S13 T12), cita literal: 'Impacto repercutido: se calcula teniendo en cuenta el valor propio y las amenazas de los activos de los que depende'. El impacto acumulado es el valor acumulado y las amenazas de cada activo."},
+ {t:"T12",r:4,q:"Las etapas del análisis de riesgos son:",o:["Análisis y valoración de activos, análisis de impacto y riesgos","Análisis de riesgos y diseño de sistemas de protección","Catálogo de requisitos, estudio de viabilidad y cálculo de riesgos","Análisis de activos, valoración de riesgos y análisis de impacto"],c:0,j:"Orden correcto de etapas Magerit."},
+ {t:"T12",r:1,q:"El orden más conveniente de la aproximación metódica para determinar el riesgo:",o:["Riesgo, activos, amenazas e impacto","Impacto, activos, amenazas y riesgo","Impacto, amenazas, activos y riesgo","Activos, amenazas, impacto y riesgo"],c:3,j:"Orden Magerit: activos → amenazas → impacto → riesgo."},
+ {t:"T12",r:6,q:"¿Qué significan las siglas MAGERIT?",o:["Metodología de Activos y Riesgos en las TIC","Metodología de Análisis y Gestión de Riesgos del Consejo Superior de Administración Electrónica","Metodología Adaptada al Registro y Gestión de Riesgos IT","Management of Risks for Enterprises that Generates IT"],c:1,j:"Definición oficial de MAGERIT."},
+
+ {t:"T13",r:11,q:"En ASI 1 (Definición del sistema) la definición inicial del SI se realiza:",o:["Representando la información mediante modelos de bajo nivel","Mediante un catálogo de requisitos específicos","Delimitando el alcance del sistema","Mediante la representación del modelo de datos"],c:2,j:"ASI 1 delimita el alcance del sistema."},
+ {t:"T13",r:3,q:"El catálogo de requisitos detallado que describe con precisión el SI y sirve de base para los modelos se realiza en:",o:["ASI 1 Definición del sistema","ASI 2 Establecimiento de requisitos","ASI 3 Identificación de subsistemas","ASI 6 Elaboración del modelo de datos"],c:1,j:"⚠️ Por teoría Métrica v3 corresponde a ASI 2; la plantilla 2024 B marcó ASI 1. La respuesta teóricamente correcta es ASI 2."},
+ {t:"T13",r:1,q:"Sobre los objetivos del establecimiento del acuerdo de nivel de servicio (IAS 8):",o:["Determinar los servicios que requiere el sistema","Especificar los niveles de servicio para valorar la calidad","Definir los compromisos que se adquieren con la entrega","Todas las anteriores"],c:3,j:"IAS 8 (SLA) abarca determinar servicios, especificar niveles y definir compromisos."},
+ {t:"T13",r:1,q:"El mantenimiento del SI se realiza siempre después de la implantación y aceptación:",o:["Es falsa, solo se realiza si se ha contratado","Es verdadera, según acuerdo de nivel de servicio","Es falsa, se solapa con la implantación","Es verdadera, es preceptivo por ley"],c:0,j:"El mantenimiento depende de que se haya contratado (según SLA)."}
+];
+
+const TEMAS = {
+ T1:"T1 · Introducción a los SI", T2:"T2 · Oportunidades / Porter", T3:"T3 · Integración de sistemas",
+ T4:"T4 · ERP", T5:"T5 · SCM (cadena de suministro)", T6:"T6 · CRM", T7:"T7 · Business Intelligence",
+ T8:"T8 · Planificación de SI", T9:"T9 · Inversión TIC", T10:"T10 · Viabilidad (EVS)",
+ T11:"T11 · Aspectos financieros", T12:"T12 · Seguridad (MAGERIT)", T13:"T13 · Métrica v3"
+};
+
+/* ===== ESTADO ===== */
+let quizSet=[], idx=0, score=0, answered=false, failed=[];
+
+/* ===== UTIL ===== */
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ===== INIT MENU ===== */
+(function initMenu(){
+  const sel=$("selTema");
+  // Build all options at once to avoid innerHTML+= loop (breaks on mobile Safari/Chrome)
+  function addOpt(value, text){
+    const o=document.createElement("option");
+    o.value=value; o.textContent=text; sel.appendChild(o);
+  }
+  addOpt("all","Todos los temas ("+BANK.length+" preguntas)");
+  addOpt("hot","⭐ Las que más caen (4+ repeticiones)");
+  Object.keys(TEMAS).forEach(t=>{
+    const n=BANK.filter(q=>q.t===t).length;
+    addOpt(t, TEMAS[t]+" ("+n+")");
+  });
+})();
+
+/* ===== EMPEZAR ===== */
+function buildSet(){
+  const temaVal=$("selTema").value;
+  let pool;
+  if(temaVal==="all") pool=BANK.slice();
+  else if(temaVal==="hot") pool=BANK.filter(q=>q.r>=4);
+  else pool=BANK.filter(q=>q.t===temaVal);
+  if($("chkShuffleQ").checked) pool=shuffle(pool);
+  const num=parseInt($("selNum").value,10);
+  if(num>0) pool=pool.slice(0,num);
+  return pool.map(q=>{
+    let order=[0,1,2,3];
+    if($("chkShuffleO").checked) order=shuffle(order);
+    return {q:q.q,t:q.t,r:q.r,j:q.j,opts:order.map(i=>q.o[i]),correct:order.indexOf(q.c)};
+  });
+}
+function start(set){
+  quizSet=set; idx=0; score=0; failed=[];
+  $("config").classList.add("hidden");
+  $("result").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  render();
+}
+$("btnStart").onclick=()=>{const s=buildSet(); if(!s.length){alert("No hay preguntas en ese conjunto.");return;} start(s);};
+
+/* ===== RENDER PREGUNTA ===== */
+function render(){
+  answered=false;
+  const item=quizSet[idx];
+  $("counter").textContent="Pregunta "+(idx+1)+" de "+quizSet.length;
+  $("liveScore").textContent="Aciertos: "+score;
+  $("progBar").style.width=((idx)/quizSet.length*100)+"%";
+  let badges='<span class="tag">'+TEMAS[item.t].split(" · ")[0]+" · "+TEMAS[item.t].split(" · ")[1]+'</span>';
+  if(item.r>=4) badges+='<span class="tag hot">⭐ Cae '+item.r+' veces</span>';
+  else badges+='<span class="tag">'+item.r+(item.r===1?' vez':' veces')+'</span>';
+  $("badges").innerHTML=badges;
+  $("qText").textContent=item.q;
+  const letters=["A","B","C","D"];
+  $("opts").innerHTML=item.opts.map((o,i)=>
+    '<button class="opt" data-i="'+i+'"><span class="ltr">'+letters[i]+'</span>'+o+'</button>').join("");
+  Array.from($("opts").children).forEach(b=>b.onclick=()=>choose(parseInt(b.dataset.i,10)));
+  const just=$("just"); just.className="just"; just.innerHTML="";
+  $("btnNext").disabled=true;
+  $("btnNext").textContent = (idx===quizSet.length-1)?"Ver resultado →":"Siguiente →";
+}
+
+/* ===== RESPONDER ===== */
+function choose(i){
+  if(answered && $("chkInstant").checked) return;
+  answered=true;
+  const item=quizSet[idx];
+  const btns=Array.from($("opts").children);
+  btns.forEach(b=>b.disabled=true);
+  btns[item.correct].classList.add("correct");
+  if(i===item.correct){ score++; }
+  else { btns[i].classList.add("wrong"); failed.push(item); }
+  $("liveScore").textContent="Aciertos: "+score;
+  const just=$("just");
+  just.className="just show";
+  just.innerHTML="<b>Respuesta correcta: "+["A","B","C","D"][item.correct]+".</b> "+item.j;
+  $("btnNext").disabled=false;
+}
+function next(){
+  if(idx<quizSet.length-1){ idx++; render(); }
+  else finish();
+}
+$("btnNext").onclick=next;
+$("btnQuit").onclick=()=>{ if(confirm("¿Salir del test?")) home(); };
+
+/* ===== RESULTADO ===== */
+function finish(){
+  $("quiz").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  const total=quizSet.length, pct=Math.round(score/total*100);
+  const el=$("scoreNum");
+  el.textContent=score+" / "+total+"  ("+pct+"%)";
+  el.className="score "+(pct>=70?"good":pct>=50?"mid":"bad");
+  $("scoreTxt").textContent = pct>=70?"¡Muy bien! Dominas este conjunto.":pct>=50?"Vas por buen camino, repasa las falladas.":"A repasar: usa el modo 'solo falladas'.";
+  // Nota estilo examen: cada fallo resta 25% de un acierto, en blanco = 0 (aquí no hay blancos)
+  const nota=Math.max(0, score - failed.length*0.25)/total*10;
+  $("scoreNota").textContent="Nota tipo examen (cada fallo resta 25%): "+nota.toFixed(2)+" / 10";
+  $("btnFailed").style.display = failed.length?"block":"none";
+}
+$("btnAgain").onclick=()=>start(quizSet.map(x=>x));
+$("btnFailed").onclick=()=>{ if(failed.length) start(shuffle(failed)); };
+$("btnHome").onclick=home;
+function home(){
+  $("quiz").classList.add("hidden");
+  $("result").classList.add("hidden");
+  $("config").classList.remove("hidden");
+}
+
+/* ===== TECLADO ===== */
+document.addEventListener("keydown",e=>{
+  if($("quiz").classList.contains("hidden")) return;
+  if(["1","2","3","4"].includes(e.key)){ const i=+e.key-1; const b=$("opts").children[i]; if(b&&!b.disabled) b.click(); }
+  if(e.key==="Enter" && !$("btnNext").disabled) next();
+});
+</script>
+</body>
+</html>
